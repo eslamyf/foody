@@ -1,0 +1,98 @@
+<header class="inner-header">
+  <a routerLink="/" class="logo-text">Fo<span class="logo-accent">ody</span></a>
+  <nav><ul>
+    <li><a routerLink="/menu">Menu</a></li>
+  </ul></nav>
+  <div class="header-actions">
+    <button class="sidebar-toggle" (click)="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+    <div class="user-avatar" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);">A</div>
+  </div>
+</header>
+
+<div class="sidebar-overlay" [class.active]="isSidebarOpen" (click)="toggleSidebar()"></div>
+
+<div class="dashboard-layout">
+  <aside class="sidebar" [class.open]="isSidebarOpen">
+    <div class="sidebar-brand">
+      <div class="role-badge" style="background:#eff6ff;color:#3b82f6;"><i class="fa-solid fa-lock"></i> Super Admin</div>
+      <div class="user-name">{{ currentUser?.name || 'Administrator' }}</div>
+      <div class="user-email">{{ currentUser?.email }}</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Platform</div>
+      <a href="javascript:void(0)" class="sidebar-link" [class.active]="activeSection === 'overview'" (click)="setSection('overview')">
+        <i class="fa-solid fa-chart-line"></i> Dashboard
+      </a>
+      <a href="javascript:void(0)" class="sidebar-link" [class.active]="activeSection === 'users'" (click)="setSection('users')">
+        <i class="fa-solid fa-users"></i> User Accounts
+      </a>
+    </div>
+    <div class="sidebar-section">
+      <a href="javascript:void(0)" (click)="logout()" class="sidebar-link" style="color:#ef4444;">
+        <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <main class="dashboard-main">
+    <!-- Overview Section -->
+    <div *ngIf="activeSection === 'overview'">
+      <div class="dashboard-topbar">
+        <div><h1>System Administration</h1><p>Platform general health and stats overview</p></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon yellow"><i class="fa-solid fa-dollar-sign"></i></div>
+          <div><div class="stat-value">$42,950</div><div class="stat-label">Total Volume</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fa-solid fa-store"></i></div>
+          <div><div class="stat-value">84</div><div class="stat-label">Active Shops</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+          <div><div class="stat-value">1,240</div><div class="stat-label">Total Users</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fa-solid fa-coins"></i></div>
+          <div><div class="stat-value">$6,442</div><div class="stat-label">Platform Profit (15%)</div></div>
+        </div>
+      </div>
+
+      <div class="content-card" style="margin-top:20px;">
+        <div class="content-card-header"><h3>Recent System Logins</h3></div>
+        <div class="content-card-body">
+          <p style="color:#777;">All system nodes are operating normally. WebSockets latency: 12ms.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Users Management Section -->
+    <div *ngIf="activeSection === 'users'">
+      <div class="dashboard-topbar"><div><h1>User Accounts</h1><p>Manage platform registrations and roles</p></div></div>
+      <div class="content-card">
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let u of mockUsers">
+                <td><strong>{{ u.name }}</strong></td>
+                <td>{{ u.email }}</td>
+                <td><span class="badge" [style.background-color]="u.role === 'admin' ? '#eff6ff' : '#fef8e7'" [style.color]="u.role === 'admin' ? '#3b82f6' : '#f5b400'">{{ u.role }}</span></td>
+                <td><span class="status-pill" [class.delivered]="u.status === 'active'" [class.cancelled]="u.status === 'suspended'">{{ u.status }}</span></td>
+                <td>
+                  <button (click)="toggleUserStatus(u)" class="btn-primary" style="padding:6px 12px; font-size:12px; background-color: #ef4444; border-color: #ef4444;" [style.background-color]="u.status === 'active' ? '#ef4444' : '#22c55e'" [style.border-color]="u.status === 'active' ? '#ef4444' : '#22c55e'">
+                    {{ u.status === 'active' ? 'Suspend' : 'Activate' }}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

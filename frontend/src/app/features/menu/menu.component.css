@@ -1,0 +1,194 @@
+/* =============================================
+   menu.component.css
+   Menu Component Styles - Filters, Cards, Show More
+   ============================================= */
+
+.menu {
+  padding: 80px 6%;
+  background: var(--background, #fff);
+  font-family: 'Poppins', sans-serif;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.section-tag {
+  color: var(--primary, #f5b400);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.section-title {
+  color: var(--text-dark, #333);
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.menu-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 50px;
+}
+
+.menu-filters button {
+  background: var(--card-bg, #fff);
+  border: 1.5px solid #eee;
+  padding: 11px 22px;
+  border-radius: 50px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-light, #777);
+  transition: all 0.3s;
+  /* Make visible immediately for Angular integration */
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.menu-filters button i { margin-right: 7px; }
+
+.menu-filters button:hover,
+.menu-filters button.active {
+  background: var(--primary, #f5b400);
+  color: #fff;
+  border-color: var(--primary, #f5b400);
+  box-shadow: 0 6px 20px rgba(245,180,0,0.35);
+  transform: translateY(-2px);
+}
+
+/* Menu Grid */
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.menu-card {
+  background: var(--card-bg, #fff);
+  border-radius: var(--border-radius, 15px);
+  box-shadow: var(--shadow, 0 8px 30px rgba(0,0,0,0.05));
+  overflow: hidden;
+  transition: all 0.35s ease;
+  border: 1.5px solid #f5f5f5;
+  /* Make visible immediately */
+  opacity: 1;
+  transform: translateY(0);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  text-align: center;
+}
+
+.menu-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover, 0 15px 35px rgba(0,0,0,0.1));
+  border-color: rgba(245,180,0,0.25);
+}
+
+.menu-card img {
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  margin: 0 auto 15px;
+  transition: transform 0.35s ease;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.12));
+}
+
+.menu-card:hover img {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+.menu-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text-dark, #333);
+}
+
+.menu-card p {
+  font-size: 13px;
+  color: var(--text-light, #777);
+  margin-bottom: 15px;
+}
+
+.menu-card h4 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--primary, #f5b400);
+  margin-bottom: 15px;
+}
+
+/* Quantity Controls */
+.quantity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--primary-light, #fef8e7);
+  border-radius: 50px;
+  padding: 6px 14px;
+  margin-bottom: 15px;
+}
+
+.quantity button {
+  border: none;
+  background: transparent;
+  color: var(--text-dark, #333);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.quantity button:hover {
+  background: var(--primary, #f5b400);
+  color: #fff;
+}
+
+.quantity span {
+  font-weight: 700;
+  font-size: 15px;
+  min-width: 20px;
+  text-align: center;
+}
+
+/* Show More */
+.show-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 45px auto 0;
+  background: var(--card-bg, #fff);
+  border: 2px solid #eee;
+  padding: 13px 32px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text-dark, #333);
+  transition: all 0.3s;
+}
+
+.show-more:hover {
+  background: var(--primary, #f5b400);
+  color: #fff;
+  border-color: var(--primary, #f5b400);
+  box-shadow: 0 6px 20px rgba(245,180,0,0.35);
+  transform: translateY(-2px);
+}

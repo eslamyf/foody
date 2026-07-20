@@ -1,0 +1,77 @@
+<app-navbar></app-navbar>
+
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-badge">{{ lang.t('hero.badge') }}</div>
+    <h1>{{ lang.t('hero.title') }} <span>{{ lang.t('hero.title_food') }}</span></h1>
+    <p>{{ lang.t('hero.desc') }}</p>
+    <div class="hero-actions">
+      <button routerLink="/menu" class="order-btn">
+        {{ lang.t('hero.ordernow') }} 
+        <i class="fa-solid" [class.fa-arrow-right]="lang.currentLang() === 'en'" [class.fa-arrow-left]="lang.currentLang() === 'ar'"></i>
+      </button>
+      <div class="hero-stats">
+        <div class="stat"><strong>200+</strong><span>{{ lang.t('hero.restaurants') }}</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>10k+</strong><span>{{ lang.t('hero.customers') }}</span></div>
+      </div>
+    </div>
+    <div class="social-icons">
+      <a href="#"><i class="fa-brands fa-twitter"></i></a>
+      <a href="#"><i class="fa-brands fa-instagram"></i></a>
+      <a href="#"><i class="fa-brands fa-facebook"></i></a>
+      <a href="#"><i class="fa-brands fa-google-plus"></i></a>
+    </div>
+  </div>
+  <div class="hero-image">
+    <div class="hero-image-wrapper">
+      <img src="assets/images/delivery-boy.png" alt="Premium Food Delivery">
+      <div class="floating-card card-1">
+        <i class="fa-solid fa-star"></i>
+        <div><strong>4.9</strong><span>Rating</span></div>
+      </div>
+      <div class="floating-card card-2">
+        <i class="fa-solid fa-clock"></i>
+        <div><strong>30 min</strong><span>Delivery</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-service></app-service>
+
+<app-menu [isEmbedded]="true"></app-menu>
+
+<app-reviews></app-reviews>
+
+<section class="application" id="application">
+  <div class="app-text">
+    <span class="app-tag">{{ lang.t('app.tag') }}</span>
+    <h2>{{ lang.t('app.title') }}<br><span>{{ lang.t('app.title_order') }}</span></h2>
+    <p>{{ lang.t('app.desc') }}</p>
+    <div class="app-actions">
+      <button class="app-btn"><i class="fa-brands fa-apple"></i> App Store</button>
+      <button class="app-btn outline"><i class="fa-brands fa-google-play"></i> Google Play</button>
+    </div>
+  </div>
+  <div class="app-image">
+    <img src="assets/images/mobile-app.png" alt="Foody App">
+  </div>
+</section>
+
+<section class="newsletter">
+  <div class="newsletter-inner">
+    <div class="section-header">
+      <p class="section-tag">{{ lang.t('news.tag') }}</p>
+      <h2 class="section-title">{{ lang.t('news.title') }}</h2>
+    </div>
+    <p>{{ lang.t('news.desc') }}</p>
+    <div class="newsletter-box">
+      <i class="fa-solid fa-envelope"></i>
+      <input type="email" [placeholder]="lang.t('news.placeholder')" />
+      <button>{{ lang.t('news.subscribe') }}</button>
+    </div>
+  </div>
+</section>
+
+<app-footer></app-footer>

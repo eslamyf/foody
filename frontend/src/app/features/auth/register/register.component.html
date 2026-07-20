@@ -1,0 +1,193 @@
+<div class="auth-page">
+  <!-- Left Visual -->
+  <div class="auth-visual">
+    <div class="auth-visual-logo">Fo<span>ody</span></div>
+    <img src="assets/images/delivery-boy-with-phone.png" alt="Foody" class="auth-visual-img">
+    <div class="auth-visual-text">
+      <h2>Join Foody Today</h2>
+      <p>Create your account and start ordering your favourite meals from top restaurants near you.</p>
+    </div>
+    <div class="auth-dots">
+      <span></span><span class="active"></span><span></span>
+    </div>
+  </div>
+
+  <!-- Right Form -->
+  <div class="auth-form-panel">
+    <a routerLink="/" class="back-link" *ngIf="currentStep < 3">
+      <i class="fa-solid fa-arrow-left"></i> Back to Home
+    </a>
+
+    <h1 *ngIf="currentStep < 3">Create Account 🍔</h1>
+    <p class="auth-sub" *ngIf="currentStep < 3">Already have an account? <a routerLink="/auth/login">Sign in</a></p>
+
+    <!-- Steps Progress Bar -->
+    <div class="auth-steps" id="authSteps" *ngIf="currentStep < 3">
+      <div class="auth-step" [class.active]="currentStep === 1" [class.done]="currentStep > 1">
+        <span class="step-num">1</span>
+        <span class="step-label">Your Info</span>
+        <div style="flex:1;height:2px;background:#eee;margin:0 10px;" [style.background-color]="currentStep > 1 ? '#f5b400' : '#eee'"></div>
+      </div>
+      <div class="auth-step" [class.active]="currentStep === 2" [class.done]="currentStep > 2">
+        <span class="step-num">2</span>
+        <span class="step-label">Account Type</span>
+      </div>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+      
+      <!-- Step 1 -->
+      <div *ngIf="currentStep === 1">
+        <div class="form-row">
+          <div class="form-group" [class.has-error]="isFieldInvalid('firstName')">
+            <label>First Name</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-user"></i>
+              <input type="text" formControlName="firstName" placeholder="Ahmed">
+            </div>
+            <span class="error-msg" *ngIf="isFieldInvalid('firstName')">First name is required.</span>
+          </div>
+          
+          <div class="form-group" [class.has-error]="isFieldInvalid('lastName')">
+            <label>Last Name</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-user"></i>
+              <input type="text" formControlName="lastName" placeholder="Mohamed">
+            </div>
+            <span class="error-msg" *ngIf="isFieldInvalid('lastName')">Last name is required.</span>
+          </div>
+        </div>
+
+        <div class="form-group" [class.has-error]="isFieldInvalid('email')">
+          <label>Email Address</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-envelope"></i>
+            <input type="email" formControlName="email" placeholder="you@example.com">
+          </div>
+          <span class="error-msg" *ngIf="isFieldInvalid('email')">Please enter a valid email.</span>
+        </div>
+
+        <div class="form-group" [class.has-error]="isFieldInvalid('phone')">
+          <label>Phone Number</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-phone"></i>
+            <input type="tel" formControlName="phone" placeholder="+20 1XX XXX XXXX">
+          </div>
+          <span class="error-msg" *ngIf="isFieldInvalid('phone')">Phone number is required.</span>
+        </div>
+
+        <div class="form-group" [class.has-error]="isFieldInvalid('password')">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input [type]="hidePassword ? 'password' : 'text'" formControlName="password" placeholder="Min. 6 characters">
+            <i class="fa-solid toggle-pass" [class.fa-eye]="hidePassword" [class.fa-eye-slash]="!hidePassword" (click)="togglePasswordVisibility()"></i>
+          </div>
+          <span class="error-msg" *ngIf="isFieldInvalid('password')">Password must be at least 6 characters.</span>
+        </div>
+
+        <div class="form-group" [class.has-error]="registerForm.hasError('passwordMismatch') && (registerForm.get('confirmPassword')?.touched || registerForm.get('confirmPassword')?.dirty)">
+          <label>Confirm Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" formControlName="confirmPassword" placeholder="Repeat your password">
+          </div>
+          <span class="error-msg" *ngIf="registerForm.hasError('passwordMismatch') && (registerForm.get('confirmPassword')?.touched || registerForm.get('confirmPassword')?.dirty)">Passwords do not match.</span>
+        </div>
+
+        <button type="button" class="auth-submit" (click)="goToNextStep()">
+          Continue <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+
+      <!-- Step 2 -->
+      <div *ngIf="currentStep === 2">
+        <p style="font-size:15px;font-weight:600;margin-bottom:16px;color:#555">
+          Choose your account type:
+        </p>
+        <div class="role-select">
+          <div>
+            <input type="radio" formControlName="role" id="roleCustomer" class="role-option" value="customer">
+            <label for="roleCustomer" class="role-label">
+              <i class="fa-solid fa-user-tie"></i>
+              <span>Customer</span>
+            </label>
+          </div>
+          <div>
+            <input type="radio" formControlName="role" id="roleRestaurant" class="role-option" value="restaurant">
+            <label for="roleRestaurant" class="role-label">
+              <i class="fa-solid fa-utensils"></i>
+              <span>Restaurant</span>
+            </label>
+          </div>
+          <div>
+            <input type="radio" formControlName="role" id="roleDriver" class="role-option" value="delivery">
+            <label for="roleDriver" class="role-label">
+              <i class="fa-solid fa-motorcycle"></i>
+              <span>Delivery</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Your City</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-location-dot"></i>
+            <input type="text" formControlName="city" placeholder="Cairo, Egypt">
+          </div>
+        </div>
+
+        <label class="check-label" style="margin-bottom:22px;font-size:13px;gap:10px;">
+          <input type="checkbox" formControlName="terms" required>
+          I agree to the <a href="#" style="color:#f5b400;font-weight:600;">Terms of Service</a> and
+          <a href="#" style="color:#f5b400;font-weight:600;">Privacy Policy</a>
+        </label>
+
+        <div style="display:flex;gap:12px;">
+          <button type="button" class="auth-submit" style="background:#f1f1f1;color:#333;box-shadow:none;flex:0 0 auto;width:auto;padding:16px 24px;" (click)="goToPrevStep()">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <button type="submit" class="auth-submit" style="flex:1" [disabled]="isLoading">
+            {{ isLoading ? 'Creating Account...' : 'Create Account' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3 Success -->
+      <div *ngIf="currentStep === 3" style="text-align:center;padding:30px 0;">
+        <div style="width:80px;height:80px;background:#fef8e7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:36px;color:#f5b400;">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h2 style="font-size:1.6rem;font-weight:800;margin-bottom:8px;">Account Created!</h2>
+        <p style="color:#777;margin-bottom:28px;">Welcome to Foody! Your account is ready.</p>
+        <a routerLink="/auth/login" class="auth-submit" style="display:inline-block;text-align:center;text-decoration:none;">
+          Go to Sign In
+        </a>
+      </div>
+
+    </form>
+
+    <div class="auth-divider" *ngIf="currentStep < 3">or</div>
+    <div class="social-auth" *ngIf="currentStep < 3">
+      <button type="button" class="social-btn">
+        <i class="fa-brands fa-google" style="color:#ea4335"></i> Google
+      </button>
+      <button type="button" class="social-btn">
+        <i class="fa-brands fa-facebook" style="color:#1877f2"></i> Facebook
+      </button>
+    </div>
+    <p class="auth-switch" *ngIf="currentStep < 3">Already have an account? <a routerLink="/auth/login">Sign in</a></p>
+  </div>
+</div>
+
+<!-- Beautiful Error Popup Modal -->
+<div *ngIf="errorMessage" class="error-popup-overlay" (click)="errorMessage = null">
+  <div class="error-popup-card" (click)="$event.stopPropagation()">
+    <div class="error-popup-icon">
+      <i class="fa-solid fa-circle-xmark"></i>
+    </div>
+    <h3>تنبيه</h3>
+    <p>{{ errorMessage }}</p>
+    <button (click)="errorMessage = null" class="error-popup-btn">موافق</button>
+  </div>
+</div>

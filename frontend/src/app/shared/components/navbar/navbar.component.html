@@ -1,0 +1,30 @@
+<header [class.scrolled]="isScrolled">
+  <a routerLink="/" class="logo" style="text-decoration: none; display: block;">
+    <span class="logo-text">Fo<span class="logo-accent">ody</span></span>
+  </a>
+  <nav>
+    <ul>
+      <li><a routerLink="/">{{ lang.t('nav.home') }}</a></li>
+      <li><a routerLink="/menu">{{ lang.t('nav.menu') }}</a></li>
+      <li><a href="#service">{{ lang.t('nav.service') }}</a></li>
+      <li><a href="#reviews">{{ lang.t('nav.reviews') }}</a></li>
+      <li><a href="#application">{{ lang.t('nav.app') }}</a></li>
+    </ul>
+  </nav>
+  <div class="right">
+    <!-- Language Toggle Button -->
+    <button (click)="lang.toggleLang()" class="lang-toggle-btn" style="font-weight: bold; cursor: pointer; padding: 6px 12px; border-radius: 20px; font-size: 13px; border: 1.5px solid var(--primary); color: var(--text-dark); display: flex; align-items: center; gap: 6px; transition: var(--transition);">
+      <i class="fa-solid fa-globe" style="color: var(--primary);"></i>
+      {{ lang.currentLang() === 'en' ? 'العربية' : 'English' }}
+    </button>
+
+    <a routerLink="/cart" class="cart">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <span>{{ cartService.totalItemsCount() }}</span>
+    </a>
+    <a routerLink="/auth/login" class="btn">
+      {{ lang.t('nav.signin') }} 
+      <i class="fa-solid" [class.fa-arrow-right]="lang.currentLang() === 'en'" [class.fa-arrow-left]="lang.currentLang() === 'ar'"></i>
+    </a>
+  </div>
+</header>

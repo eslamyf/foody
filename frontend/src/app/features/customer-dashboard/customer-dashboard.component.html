@@ -1,0 +1,366 @@
+<header class="inner-header">
+  <a routerLink="/" class="logo-text">Fo<span class="logo-accent">ody</span></a>
+  <nav><ul>
+    <li><a routerLink="/menu">{{ lang.t('nav.menu') }}</a></li>
+  </ul></nav>
+  <div class="header-actions">
+    <button class="sidebar-toggle" (click)="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+    
+    <!-- Language Toggle -->
+    <button (click)="lang.toggleLang()" class="icon-btn" style="font-size: 13px; font-weight: bold; border-radius: 20px; padding: 6px 12px; width: auto; height: 40px; border: 1.5px solid var(--primary); display: flex; align-items: center; gap: 6px; cursor: pointer; background: transparent;">
+      <i class="fa-solid fa-globe" style="color: var(--primary);"></i>
+      {{ lang.currentLang() === 'en' ? 'العربية' : 'English' }}
+    </button>
+
+    <a routerLink="/cart" class="icon-btn"><i class="fa-solid fa-bag-shopping"></i></a>
+    <div class="user-avatar" style="background:linear-gradient(135deg,#f5b400,#e2a800);">{{ userInitials }}</div>
+  </div>
+</header>
+
+<div class="sidebar-overlay" [class.active]="isSidebarOpen" (click)="toggleSidebar()"></div>
+
+<div class="dashboard-layout">
+  <aside class="sidebar" [class.open]="isSidebarOpen">
+    <div class="sidebar-brand">
+      <div class="role-badge" style="background:#fff8e1;color:#f59e0b;"><i class="fa-solid fa-user-tie"></i> {{ lang.t('db.customer') }}</div>
+      <div class="user-name">{{ currentUser?.name }}</div>
+      <div class="user-email">{{ currentUser?.email }}</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">{{ lang.t('db.main') }}</div>
+      <a href="javascript:void(0)" class="sidebar-link" [class.active]="activeSection === 'overview'" (click)="setSection('overview')">
+        <i class="fa-solid fa-chart-pie"></i> {{ lang.t('db.overview') }}
+      </a>
+      <a href="javascript:void(0)" class="sidebar-link" [class.active]="activeSection === 'orders'" (click)="setSection('orders')">
+        <i class="fa-solid fa-bag-shopping"></i> {{ lang.t('db.myorders') }}
+      </a>
+      <a href="javascript:void(0)" class="sidebar-link" [class.active]="activeSection === 'bookings'" (click)="setSection('bookings')">
+        <i class="fa-solid fa-calendar-check"></i> {{ lang.t('db.mybookings') }}
+      </a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">{{ lang.t('db.account') }}</div>
+      <a href="javascript:void(0)" class="sidebar-link" [class.active]="activeSection === 'addresses'" (click)="setSection('addresses')">
+        <i class="fa-solid fa-map-marker-alt"></i> {{ lang.t('db.addresses') }}
+      </a>
+      <a href="javascript:void(0)" class="sidebar-link" [class.active]="activeSection === 'profile'" (click)="setSection('profile')">
+        <i class="fa-solid fa-user-pen"></i> {{ lang.t('db.profile') }}
+      </a>
+    </div>
+    <div class="sidebar-section">
+      <a href="javascript:void(0)" (click)="logout()" class="sidebar-link" style="color:#ef4444;">
+        <i class="fa-solid fa-right-from-bracket"></i> {{ lang.t('db.signout') }}
+      </a>
+    </div>
+  </aside>
+
+  <main class="dashboard-main">
+    <!-- Overview Section -->
+    <div *ngIf="activeSection === 'overview'">
+      <div class="dashboard-topbar">
+        <div>
+          <h1>👋 {{ lang.t('db.hello') }}, {{ currentUser?.name }}!</h1>
+          <p>{{ lang.t('db.welcome_desc') }}</p>
+        </div>
+        <a routerLink="/menu" class="btn-primary" style="text-decoration: none;">
+          <i class="fa-solid fa-plus"></i> {{ lang.t('db.new_order') }}
+        </a>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon yellow"><i class="fa-solid fa-bag-shopping"></i></div>
+          <div>
+            <div class="stat-value">{{ orders.length }}</div>
+            <div class="stat-label">{{ lang.t('db.total_orders') }}</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+          <div>
+            <div class="stat-value">{{ pendingOrdersCount }}</div>
+            <div class="stat-label">{{ lang.t('db.active_orders') }}</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fa-solid fa-calendar-check"></i></div>
+          <div>
+            <div class="stat-value">{{ confirmedBookingsCount }}</div>
+            <div class="stat-label">{{ lang.t('db.confirmed_bookings') }}</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fa-solid fa-wallet"></i></div>
+          <div>
+            <div class="stat-value">{{ totalOrdersSpend | number:'1.2-2' }} EGP</div>
+            <div class="stat-label">{{ lang.t('db.paid_spend') }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Order Tracker (displays the most recent pending/active order) -->
+      <div *ngIf="orders.length > 0 && orders[0].status !== 'delivered' && orders[0].status !== 'cancelled'" class="content-card" style="margin-bottom:20px;">
+        <div class="content-card-header">
+          <h3><i class="fa-solid fa-location-dot" style="color:#f5b400;margin-right:8px;"></i> Active Order Status: #{{ orders[0]._id.substr(-6).toUpperCase() }}</h3>
+          <span class="status-pill delivering" [ngClass]="{
+            'pending': orders[0].status === 'pending',
+            'preparing': orders[0].status === 'accepted' || orders[0].status === 'preparing',
+            'delivering': orders[0].status === 'ready' || orders[0].status === 'picked_up'
+          }">
+            {{ orders[0].status | uppercase }}
+          </span>
+        </div>
+        <div class="content-card-body">
+          <div style="display:flex;gap:0;margin-bottom:24px;overflow-x:auto;padding-bottom:8px;">
+            <div style="flex:1;text-align:center;min-width:90px;">
+              <div style="width:36px;height:36px;background:#f5b400;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;margin:0 auto 8px;"><i class="fa-solid fa-check"></i></div>
+              <div style="font-size:12px;font-weight:600;color:#f5b400;">Placed</div>
+            </div>
+            <div style="flex:1;height:2px;margin-top:18px;" [ngClass]="orders[0].status !== 'pending' ? 'bg-primary' : 'bg-gray'" style="background: #f5b400;"></div>
+            
+            <div style="flex:1;text-align:center;min-width:90px;">
+              <div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;margin:0 auto 8px;"
+                [ngClass]="(orders[0].status === 'preparing' || orders[0].status === 'ready' || orders[0].status === 'picked_up' || orders[0].status === 'delivered') ? 'bg-yellow text-white' : 'bg-gray text-gray'"
+                style="background: #f5b400; color: white;">
+                <i class="fa-solid fa-utensils"></i>
+              </div>
+              <div style="font-size:12px;font-weight:600;" [style.color]="orders[0].status !== 'pending' ? '#f5b400' : '#777'">Preparing</div>
+            </div>
+            <div style="flex:1;height:2px;margin-top:18px;" [ngClass]="(orders[0].status === 'ready' || orders[0].status === 'picked_up') ? 'bg-primary' : 'bg-gray'" style="background: #f5b400;"></div>
+            
+            <div style="flex:1;text-align:center;min-width:90px;">
+              <div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;margin:0 auto 8px;"
+                [ngClass]="(orders[0].status === 'picked_up') ? 'bg-yellow text-white' : 'bg-gray text-gray'"
+                style="background: #f5b400; color: white;">
+                <i class="fa-solid fa-motorcycle"></i>
+              </div>
+              <div style="font-size:12px;font-weight:600;" [style.color]="orders[0].status === 'picked_up' ? '#f5b400' : '#777'">On the Way</div>
+            </div>
+          </div>
+          
+          <div style="background:#e6f9f0; padding: 15px; border-radius: 12px; display:flex; align-items:center; gap: 12px;">
+            <i class="fa-solid fa-circle-info" style="color: #22c55e; font-size: 18px;"></i>
+            <span style="font-size: 14px; font-weight: 600; color: #22c55e;">
+              Order Payment status: {{ orders[0].paymentStatus | uppercase }} · Total Cost: {{ orders[0].total }} EGP
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Recent Orders -->
+        <div class="content-card">
+          <div class="content-card-header">
+            <h3>Recent Orders</h3>
+            <a href="javascript:void(0)" (click)="setSection('orders')" style="font-size:13px;color:#f5b400;font-weight:600;text-decoration:none;">View all</a>
+          </div>
+          <div class="content-card-body" style="max-height: 350px; overflow-y: auto;">
+            <div class="orders-list">
+              <div *ngFor="let order of orders.slice(0, 5)" class="order-row" style="display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #eee;">
+                <div class="order-thumb" style="font-size:24px;">🍔</div>
+                <div class="order-info" style="flex:1;">
+                  <h4 style="font-size:14px; font-weight:600; margin:0;">
+                    <span *ngFor="let item of order.items; let last = last">{{ item.name }} x{{ item.quantity }}{{ last ? '' : ', ' }}</span>
+                  </h4>
+                  <p style="font-size:12px; color:#777; margin:4px 0 0 0;">{{ order.createdAt | date:'short' }}</p>
+                </div>
+                <span class="badge" [ngClass]="{
+                  'badge-warning': order.status === 'pending',
+                  'badge-info': order.status === 'accepted' || order.status === 'preparing',
+                  'badge-success': order.status === 'ready' || order.status === 'delivered',
+                  'badge-danger': order.status === 'cancelled'
+                }">{{ order.status | uppercase }}</span>
+                <div class="order-total" style="font-weight:700;">{{ order.total }} EGP</div>
+              </div>
+              <div *ngIf="orders.length === 0" style="padding: 20px; text-align: center; color: #888;">
+                No orders recorded.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Table Bookings -->
+        <div class="content-card">
+          <div class="content-card-header">
+            <h3>Recent Bookings</h3>
+            <a href="javascript:void(0)" (click)="setSection('bookings')" style="font-size:13px;color:#f5b400;font-weight:600;text-decoration:none;">View all</a>
+          </div>
+          <div class="content-card-body" style="max-height: 350px; overflow-y: auto;">
+            <div class="orders-list">
+              <div *ngFor="let booking of bookings.slice(0, 5)" class="order-row" style="display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #eee;">
+                <div class="order-thumb" style="font-size:24px;">📅</div>
+                <div class="order-info" style="flex:1;">
+                  <h4 style="font-size:14px; font-weight:600; margin:0;">{{ booking.restaurantId?.name || 'Restaurant' }}</h4>
+                  <p style="font-size:12px; color:#777; margin:4px 0 0 0;">{{ booking.bookingDate | date:'mediumDate' }} at {{ booking.bookingTime }}</p>
+                </div>
+                <span class="badge" [ngClass]="{
+                  'badge-warning': booking.status === 'pending',
+                  'badge-success': booking.status === 'confirmed',
+                  'badge-danger': booking.status === 'cancelled'
+                }">{{ booking.status | uppercase }}</span>
+                <div class="order-total" style="font-weight:700;">{{ booking.numberOfGuests }} Guests</div>
+              </div>
+              <div *ngIf="bookings.length === 0" style="padding: 20px; text-align: center; color: #888;">
+                No table bookings placed.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders Section -->
+    <div *ngIf="activeSection === 'orders'">
+      <div class="dashboard-topbar">
+        <div><h1>My Orders</h1><p>All your orders in one place</p></div>
+      </div>
+      <div class="content-card">
+        <div class="content-card-header">
+          <h3>Order History</h3>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" style="width:100%; border-collapse:collapse; text-align:left;">
+            <thead>
+              <tr style="border-bottom:2px solid #eee;">
+                <th style="padding:12px;">Order ID</th>
+                <th style="padding:12px;">Restaurant</th>
+                <th style="padding:12px;">Items</th>
+                <th style="padding:12px;">Date</th>
+                <th style="padding:12px;">Payment</th>
+                <th style="padding:12px;">Total</th>
+                <th style="padding:12px;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let order of orders" style="border-bottom:1px solid #eee;">
+                <td style="padding:12px;"><strong>#{{ order._id.substr(-6).toUpperCase() }}</strong></td>
+                <td style="padding:12px;">{{ order.restaurantId?.name || 'Foody Vendor' }}</td>
+                <td style="padding:12px;">
+                  <div *ngFor="let item of order.items">{{ item.name }} x{{ item.quantity }}</div>
+                </td>
+                <td style="padding:12px;">{{ order.createdAt | date:'medium' }}</td>
+                <td style="padding:12px;">
+                  <span class="badge" [ngClass]="{
+                    'badge-success': order.paymentStatus === 'paid',
+                    'badge-warning': order.paymentStatus === 'pending',
+                    'badge-danger': order.paymentStatus === 'failed'
+                  }">{{ order.paymentStatus | uppercase }}</span>
+                </td>
+                <td style="padding:12px;"><strong>{{ order.total }} EGP</strong></td>
+                <td style="padding:12px;">
+                  <span class="badge" [ngClass]="{
+                    'badge-warning': order.status === 'pending',
+                    'badge-info': order.status === 'accepted' || order.status === 'preparing',
+                    'badge-success': order.status === 'ready' || order.status === 'delivered',
+                    'badge-danger': order.status === 'cancelled'
+                  }">{{ order.status | uppercase }}</span>
+                </td>
+              </tr>
+              <tr *ngIf="orders.length === 0">
+                <td colspan="7" style="padding:30px; text-align:center; color:#888;">No orders placed yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Bookings Section -->
+    <div *ngIf="activeSection === 'bookings'">
+      <div class="dashboard-topbar">
+        <div><h1>My Table Bookings</h1><p>View confirmed bookings and slot details</p></div>
+      </div>
+      <div class="content-card">
+        <div class="content-card-header">
+          <h3>Reservations List</h3>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" style="width:100%; border-collapse:collapse; text-align:left;">
+            <thead>
+              <tr style="border-bottom:2px solid #eee;">
+                <th style="padding:12px;">Booking ID</th>
+                <th style="padding:12px;">Restaurant</th>
+                <th style="padding:12px;">Date</th>
+                <th style="padding:12px;">Time</th>
+                <th style="padding:12px;">Guests</th>
+                <th style="padding:12px;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let booking of bookings" style="border-bottom:1px solid #eee;">
+                <td style="padding:12px;"><strong>#{{ booking._id.substr(-6).toUpperCase() }}</strong></td>
+                <td style="padding:12px;">{{ booking.restaurantId?.name || 'Foody Restaurant' }}</td>
+                <td style="padding:12px;">{{ booking.bookingDate | date:'mediumDate' }}</td>
+                <td style="padding:12px;"><strong>{{ booking.bookingTime }}</strong></td>
+                <td style="padding:12px;">{{ booking.numberOfGuests }} Guests</td>
+                <td style="padding:12px;">
+                  <span class="badge" [ngClass]="{
+                    'badge-warning': booking.status === 'pending',
+                    'badge-success': booking.status === 'confirmed' || booking.status === 'completed',
+                    'badge-danger': booking.status === 'cancelled'
+                  }">{{ booking.status | uppercase }}</span>
+                </td>
+              </tr>
+              <tr *ngIf="bookings.length === 0">
+                <td colspan="6" style="padding:30px; text-align:center; color:#888;">No reservations booked yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Addresses Section -->
+    <div *ngIf="activeSection === 'addresses'">
+      <div class="dashboard-topbar">
+        <div><h1>Saved Addresses</h1><p>Manage your delivery locations</p></div>
+      </div>
+      <div class="grid-2">
+        <div class="content-card" style="border: 2px solid var(--primary);">
+          <div class="content-card-body">
+            <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+              <span class="badge badge-warning" style="background:#fef8e7;color:#f5b400;"><i class="fa-solid fa-house"></i> Home · Default</span>
+            </div>
+            <p style="font-weight:600;margin-bottom:4px;">{{ currentUser?.addresses?.[0]?.street || 'Default Street' }}</p>
+            <p style="font-size:13px;color:#777;">{{ currentUser?.addresses?.[0]?.city || 'Cairo, Egypt' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Section -->
+    <div *ngIf="activeSection === 'profile'">
+      <div class="dashboard-topbar"><div><h1>Profile Settings</h1><p>View your user account specifications</p></div></div>
+      <div class="grid-2">
+        <div>
+          <div class="profile-card" style="margin-bottom:20px; display:flex; align-items:center; gap:20px; padding:20px; background:#fff; border-radius:12px; border:1px solid #eee;">
+            <div class="profile-avatar-lg" style="width:64px; height:64px; border-radius:50%; background:#fef8e7; color:#f5b400; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700;">{{ userInitials }}</div>
+            <div class="profile-info">
+              <h3 style="margin:0; font-size:18px;">{{ currentUser?.name }}</h3>
+              <p style="margin:4px 0 0 0; color:#777; font-size:14px;">{{ currentUser?.email }}</p>
+              <span class="badge badge-warning" style="background:#fef8e7; color:#f5b400; margin-top:8px;"><i class="fa-solid fa-user-tie"></i> Customer</span>
+            </div>
+          </div>
+          <div class="content-card">
+            <div class="content-card-header"><h3>Account Details</h3></div>
+            <div class="content-card-body" style="display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <label style="font-size:12px;font-weight:600;color:#777;display:block;margin-bottom:6px;">Full Name</label>
+                <input type="text" [value]="currentUser?.name" readonly style="width:100%;padding:11px 14px;border:1.5px solid #eee;border-radius:10px;outline:none;font-family:Poppins,sans-serif;font-size:14px;background:#f5f5f5;">
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:600;color:#777;display:block;margin-bottom:6px;">Email Address</label>
+                <input type="email" [value]="currentUser?.email" readonly style="width:100%;padding:11px 14px;border:1.5px solid #eee;border-radius:10px;outline:none;font-family:Poppins,sans-serif;font-size:14px;background:#f5f5f5;">
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:600;color:#777;display:block;margin-bottom:6px;">Phone Number</label>
+                <input type="tel" [value]="currentUser?.phone" readonly style="width:100%;padding:11px 14px;border:1.5px solid #eee;border-radius:10px;outline:none;font-family:Poppins,sans-serif;font-size:14px;background:#f5f5f5;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

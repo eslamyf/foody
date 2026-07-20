@@ -1,0 +1,91 @@
+<app-navbar></app-navbar>
+
+<section class="booking-page" id="booking-section">
+  <div class="booking-container" appScrollAnimate>
+    <div class="booking-header">
+      <span class="badge badge-warning">RESERVATIONS</span>
+      <h2>Book a Table</h2>
+      <p>Reserve your spot at <strong>{{ restaurantName }}</strong> instantly with double-booking prevention checks.</p>
+    </div>
+
+    <!-- Feedback messages -->
+    <div *ngIf="successMessage" class="feedback success-feedback" appScrollAnimate>
+      <i class="fa-solid fa-circle-check"></i>
+      <span>{{ successMessage }}</span>
+    </div>
+
+    <div *ngIf="errorMessage" class="feedback error-feedback" appScrollAnimate>
+      <i class="fa-solid fa-circle-xmark"></i>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <form *ngIf="!successMessage" [formGroup]="bookingForm" (ngSubmit)="onSubmit()" class="booking-form">
+      <div class="form-grid">
+        
+        <!-- Date Selector -->
+        <div class="form-group" [class.has-error]="isFieldInvalid('bookingDate')">
+          <label for="bookingDate">Select Date</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-calendar-days input-icon"></i>
+            <input 
+              type="date" 
+              id="bookingDate" 
+              formControlName="bookingDate"
+              required>
+          </div>
+          <span *ngIf="isFieldInvalid('bookingDate')" class="error-text">Please select a valid future date.</span>
+        </div>
+
+        <!-- Slot Time Selector -->
+        <div class="form-group" [class.has-error]="isFieldInvalid('bookingTime')">
+          <label for="bookingTime">Select Time Slot</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-clock input-icon"></i>
+            <select id="bookingTime" formControlName="bookingTime" required>
+              <option value="" disabled selected>Choose a slot...</option>
+              <option *ngFor="let slot of availableSlots" [value]="slot">{{ slot }}</option>
+            </select>
+          </div>
+          <span *ngIf="isFieldInvalid('bookingTime')" class="error-text">Please select an operational slot.</span>
+        </div>
+
+        <!-- Number of Guests -->
+        <div class="form-group" [class.has-error]="isFieldInvalid('numberOfGuests')">
+          <label for="numberOfGuests">Number of Guests</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-users input-icon"></i>
+            <input 
+              type="number" 
+              id="numberOfGuests" 
+              formControlName="numberOfGuests" 
+              min="1" 
+              max="20"
+              required>
+          </div>
+          <span *ngIf="isFieldInvalid('numberOfGuests')" class="error-text">Capacity per booking must be between 1 and 20.</span>
+        </div>
+
+        <!-- Special Notes -->
+        <div class="form-group full-width" [class.has-error]="isFieldInvalid('notes')">
+          <label for="notes">Special Requests (Optional)</label>
+          <div class="input-wrapper text-area-wrapper">
+            <i class="fa-solid fa-comment-dots input-icon"></i>
+            <textarea 
+              id="notes" 
+              formControlName="notes" 
+              placeholder="e.g. Birthday celebration, window seat, food allergies..." 
+              rows="3"></textarea>
+          </div>
+        </div>
+
+      </div>
+
+      <button type="submit" [disabled]="isLoading" class="btn-primary submit-btn">
+        <span *ngIf="!isLoading">Confirm Reservation <i class="fa-solid fa-utensils"></i></span>
+        <span *ngIf="isLoading">Verifying Slot Capacity... <i class="fa-solid fa-spinner fa-spin"></i></span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<app-footer></app-footer>

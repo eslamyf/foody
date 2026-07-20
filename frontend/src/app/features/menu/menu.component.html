@@ -1,0 +1,41 @@
+<app-navbar *ngIf="!isEmbedded"></app-navbar>
+
+<section class="menu" id="menu">
+  <div class="section-header" appScrollAnimate>
+    <p class="section-tag">OUR MENU</p>
+    <h2 class="section-title">The Most Popular</h2>
+  </div>
+
+  <div class="menu-filters" appScrollAnimate>
+    <button 
+      *ngFor="let cat of categories" 
+      [class.active]="selectedCategory === cat" 
+      (click)="selectCategory(cat)">
+      {{ cat }}
+    </button>
+  </div>
+
+  <div class="menu-grid">
+    <div *ngFor="let item of filteredItems" class="menu-card active" appScrollAnimate>
+      <img [src]="item.image" [alt]="item.name" style="max-height: 120px; object-fit: contain;">
+      <h3>{{ item.name }}</h3>
+      <p>{{ item.weightOrSize }}</p>
+      <h4>${{ item.price | number:'1.2-2' }}</h4>
+      <div class="quantity">
+        <button (click)="decrementQuantity(item)">-</button>
+        <span>{{ item.quantity }}</span>
+        <button (click)="incrementQuantity(item)">+</button>
+      </div>
+      <button class="add-to-cart-btn" (click)="addToCart(item)" style="margin-top: 10px; width: 100%; padding: 8px; background-color: #22c55e; color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer; transition: background-color 0.2s;">
+        Add to Cart
+      </button>
+    </div>
+    
+    <div *ngIf="filteredItems.length === 0" style="grid-column: 1/-1; text-align: center; padding: 3rem; color: #888; font-family: sans-serif;">
+      <i class="fa-solid fa-utensils" style="font-size: 2rem; margin-bottom: 8px; display: block; color: #ccc;"></i>
+      لا توجد وجبات متاحة في هذا التصنيف حالياً.
+    </div>
+  </div>
+</section>
+
+<app-footer *ngIf="!isEmbedded"></app-footer>
