@@ -44,26 +44,26 @@
       <div class="stats-grid">
         <div class="stat-card">
           <div class="stat-icon yellow"><i class="fa-solid fa-dollar-sign"></i></div>
-          <div><div class="stat-value">$42,950</div><div class="stat-label">Total Volume</div></div>
+          <div><div class="stat-value">{{ stats ? ('$' + stats.totalVolume) : '—' }}</div><div class="stat-label">Total Volume</div></div>
         </div>
         <div class="stat-card">
           <div class="stat-icon green"><i class="fa-solid fa-store"></i></div>
-          <div><div class="stat-value">84</div><div class="stat-label">Active Shops</div></div>
+          <div><div class="stat-value">{{ stats?.activeShops ?? '—' }}</div><div class="stat-label">Active Shops</div></div>
         </div>
         <div class="stat-card">
           <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
-          <div><div class="stat-value">1,240</div><div class="stat-label">Total Users</div></div>
+          <div><div class="stat-value">{{ stats?.totalUsers ?? '—' }}</div><div class="stat-label">Total Users</div></div>
         </div>
         <div class="stat-card">
           <div class="stat-icon purple"><i class="fa-solid fa-coins"></i></div>
-          <div><div class="stat-value">$6,442</div><div class="stat-label">Platform Profit (15%)</div></div>
+          <div><div class="stat-value">{{ stats ? ('$' + stats.platformProfit) : '—' }}</div><div class="stat-label">Platform Profit (15%)</div></div>
         </div>
       </div>
 
       <div class="content-card" style="margin-top:20px;">
         <div class="content-card-header"><h3>Recent System Logins</h3></div>
         <div class="content-card-body">
-          <p style="color:#777;">All system nodes are operating normally. WebSockets latency: 12ms.</p>
+          <p style="color:#777;">{{ error || (loading ? 'Loading live data…' : 'Live data from the Foody API.') }}</p>
         </div>
       </div>
     </div>
@@ -78,7 +78,7 @@
               <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>
             </thead>
             <tbody>
-              <tr *ngFor="let u of mockUsers">
+              <tr *ngFor="let u of users">
                 <td><strong>{{ u.name }}</strong></td>
                 <td>{{ u.email }}</td>
                 <td><span class="badge" [style.background-color]="u.role === 'admin' ? '#eff6ff' : '#fef8e7'" [style.color]="u.role === 'admin' ? '#3b82f6' : '#f5b400'">{{ u.role }}</span></td>
@@ -89,6 +89,7 @@
                   </button>
                 </td>
               </tr>
+            <tr *ngIf="!users.length"><td colspan="5">No users yet, or the backend is unreachable.</td></tr>
             </tbody>
           </table>
         </div>

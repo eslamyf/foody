@@ -27,7 +27,7 @@ const UserSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: [true, 'Please add a password'],
+    required: [function(){return this.isNew;}, 'Please add a password'],
     minlength: 6,
     select: false
   },
@@ -91,10 +91,8 @@ const UserSchema = new mongoose.Schema({
 });
 
 // Encrypt password using bcrypt before save
-UserSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) {
-    next();
-  }
+UserSchema.pre('save', async function () {
+  if (!this.isModified('password') || !this.password) return;
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });

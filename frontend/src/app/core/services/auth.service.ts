@@ -1,4 +1,5 @@
 import { Injectable, signal, computed } from '@angular/core';
+import { environment } from '../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, tap } from 'rxjs';
 
@@ -6,7 +7,7 @@ import { Observable, BehaviorSubject, tap } from 'rxjs';
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = 'http://localhost:5000/api/auth';
+  private apiUrl = `${environment.apiUrl}/auth`;
   
   // Backing subjects for traditional RxJS subscriptions
   private currentUserSubject = new BehaviorSubject<any>(null);
@@ -27,7 +28,7 @@ export class AuthService {
         this.currentUserSubject.next(parsedUser);
         this.currentUser.set(parsedUser);
       } catch (e) {
-        this.logout();
+        this.clearSession();
       }
     }
   }
@@ -64,6 +65,13 @@ export class AuthService {
     );
   }
 
+  clearSession(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    this.currentUserSubject.next(null);
+    this.currentUser.set(null);
+  }
+
   logout(): void {
     // Call backend logout to revoke refresh token
     this.http.post<any>(`${this.apiUrl}/logout`, {}, { withCredentials: true }).subscribe({
@@ -71,10 +79,7 @@ export class AuthService {
       error: () => console.warn('Could not revoke refresh token on server.')
     });
 
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    this.currentUserSubject.next(null);
-    this.currentUser.set(null);
+    this.clearSession();
   }
 
   private handleAuthentication(response: any): void {

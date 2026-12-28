@@ -6,7 +6,7 @@ services:
     container_name: foody-mongodb
     restart: always
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongo_data:/data/db
 
@@ -15,7 +15,7 @@ services:
     container_name: foody-redis
     restart: always
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
 
@@ -28,8 +28,8 @@ services:
     ports:
       - "5000:5000"
     environment:
-      - MONGO_URI=mongodb://mongodb:27017/foody
-      - JWT_SECRET=supersecretproductionkeychangeit
+      - MONGO_URI=${MONGO_URI:-mongodb://mongodb:27017/foody}
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env}
       - JWT_EXPIRE=30d
       - NODE_ENV=production
     depends_on:

@@ -6,6 +6,7 @@ export interface CartItem {
   price: number;
   qty: number;
   image?: string;
+  restaurantId?: string;
 }
 
 @Injectable({
@@ -25,14 +26,15 @@ export class CartService {
   public deliveryFee = signal(30); // Flat 30 EGP fee as approved in structural rules
   public discount = signal(0);     // Computed or direct coupon discounts
 
-  public totalVal = computed(() => this.subTotal() + this.tax() + this.deliveryFee() - this.discount());
+  public discountPercent = signal(0);
+  public totalVal = computed(() => Math.max(0, this.subTotal() + this.tax() + this.deliveryFee() - this.subTotal() * this.discountPercent()));
 
   constructor() {
     // Load existing cart items from LocalStorage
     const savedCart = localStorage.getItem('cart');
     if (savedCart) {
       try {
-        this.cartItems.set(JSON.parse(savedCart));
+        const parsed = JSON.parse(savedCart); if (Array.isArray(parsed)) this.cartItems.set(parsed.filter((i:any)=>i && typeof i.id==='string' && typeof i.name==='string' && Number.isFinite(i.price) && Number.isFinite(i.qty) && i.qty>0));
       } catch (e) {
         localStorage.removeItem('cart');
       }
@@ -45,6 +47,8 @@ export class CartService {
   }
 
   addToCart(item: Omit<CartItem, 'qty'>, qty: number = 1): void {
+    const existingRestaurant = this.cartItems()[0]?.restaurantId;
+    if (item.restaurantId && existingRestaurant && existingRestaurant !== item.restaurantId) this.clearCart();
     const current = [...this.cartItems()];
     const existing = current.find(i => i.id === item.id);
     if (existing) {
@@ -79,19 +83,19 @@ export class CartService {
   applyPromoCode(code: string): boolean {
     const upperCode = code.trim().toUpperCase();
     if (upperCode === 'SAVE10') {
-      this.discount.set(this.subTotal() * 0.10);
+      this.discountPercent.set(0.10); this.discount.set(this.subTotal()*0.10);
       return true;
     } else if (upperCode === 'FOODY20') {
-      this.discount.set(this.subTotal() * 0.20);
+      this.discountPercent.set(0.20); this.discount.set(this.subTotal()*0.20);
       return true;
     } else {
-      this.discount.set(0);
+      this.discountPercent.set(0); this.discount.set(0);
       return false;
     }
   }
 
   clearCart(): void {
     this.saveCart([]);
-    this.discount.set(0);
+    this.discountPercent.set(0); this.discount.set(0);
   }
 }

@@ -28,7 +28,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: any) => {
       if (error instanceof HttpErrorResponse && error.status === 401) {
         // Prevent infinite loop if the error is from the refresh endpoint itself
-        if (req.url.includes('/api/auth/refresh')) {
+        if (/\/api\/auth\/(refresh|login|register|logout|verify-otp|resend-otp)/.test(req.url)) {
           console.warn('Session expired or invalid refresh token. Logging out...');
           authService.logout();
           router.navigate(['/auth/login']);

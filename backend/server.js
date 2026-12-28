@@ -7,6 +7,7 @@ const createApp = require('./src/app');
 
 // Load environment variables
 dotenv.config();
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) { console.error('JWT_SECRET must be set (min 32 chars)'); process.exit(1); }
 
 // Connect to Database
 connectDB();
@@ -54,7 +55,8 @@ io.on('connection', (socket) => {
   console.log(`Secured WebSocket Connection established: ${socket.id} (UserID: ${socket.user.id})`);
   
   // Handshake room joins
-  socket.on('joinRoom', ({ userId, role, restaurantId }) => {
+  socket.on('joinRoom', ({ userId, restaurantId } = {}) => {
+    const role = socket.user.role;
     // Enforce that a user can only join their own private room
     if (socket.user.id === userId) {
       socket.join(userId);
@@ -75,10 +77,11 @@ io.on('connection', (socket) => {
   });
   
   // Driver updates location during active order delivery
-  socket.on('updateLocation', ({ driverId, orderId, lat, lng }) => {
+  socket.on('updateLocation', ({ driverId, orderId, lat, lng } = {}) => {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return;
     // Restrict driver location updates to the actual driver credentials
     if (socket.user.id === driverId) {
-      io.emit(`driverLocationUpdate:${orderId}`, { driverId, lat, lng });
+      io.to(String(orderId)).emit(`driverLocationUpdate:${orderId}`, { driverId, lat, lng });
     }
   });
 

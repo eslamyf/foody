@@ -56,7 +56,7 @@ const OrderSchema = new mongoose.Schema({
   },
   paymentStatus: {
     type: String,
-    enum: ['pending', 'paid', 'failed'],
+    enum: ['pending', 'paid', 'failed', 'refunded'],
     default: 'pending'
   },
   status: {
@@ -88,4 +88,5 @@ OrderSchema.pre('save', function(next) {
   next();
 });
 
+OrderSchema.index({customerId:1,createdAt:-1});OrderSchema.index({restaurantId:1,status:1});OrderSchema.index({driverId:1,status:1});
 module.exports = mongoose.model('Order', OrderSchema);

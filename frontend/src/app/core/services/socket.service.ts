@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { environment } from '../../../environments/environment';
 import { io, Socket } from 'socket.io-client';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -15,7 +16,7 @@ export class SocketService {
     if (!token) return;
 
     // Connect to backend websocket server with token authorization
-    this.socket = io('http://localhost:5000', {
+    this.socket = io(environment.socketUrl || undefined as any, {
       auth: { token }
     });
 

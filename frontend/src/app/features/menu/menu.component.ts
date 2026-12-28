@@ -37,6 +37,9 @@ export class MenuComponent implements OnInit {
   categories: string[] = ['Burgers', 'Pizza', 'Sushi', 'Snacks', 'Salads', 'Drinks', 'Desserts'];
   selectedCategory: string = 'Burgers';
   menuItems: FoodItem[] = [];
+  restaurantId = '';
+  isDemoMenu = false;
+  loadError = '';
   filteredItems: FoodItem[] = [];
 
   // Default fallback static items if backend database is not populated yet
@@ -65,16 +68,16 @@ export class MenuComponent implements OnInit {
     this.restaurantService.getRestaurants().subscribe({
       next: (res) => {
         if (res.success && res.restaurants && res.restaurants.length > 0) {
-          const restaurantId = res.restaurants[0]._id;
+          const restaurantId = res.restaurants[0]._id; this.restaurantId = restaurantId;
           this.restaurantService.getRestaurantMenu(restaurantId).subscribe({
             next: (menuRes) => {
               if (menuRes.success && menuRes.menuItems && menuRes.menuItems.length > 0) {
                 this.menuItems = menuRes.menuItems.map((item: any) => ({
                   id: item._id,
                   name: item.name,
-                  category: item.category,
+                  category: item.category || 'Snacks',
                   price: item.price,
-                  image: item.image.startsWith('http') ? item.image : `assets/images/${item.image}`,
+                  image: item.image ? (String(item.image).startsWith('http') ? item.image : `assets/images/${item.image}`) : 'assets/images/burger.png',
                   weightOrSize: item.sizes && item.sizes.length > 0 ? item.sizes[0].name : 'Standard',
                   quantity: 1
                 }));
@@ -94,6 +97,7 @@ export class MenuComponent implements OnInit {
   }
 
   private useFallbackItems(): void {
+    this.isDemoMenu = true; this.loadError = 'Live menu unavailable — showing demo items that cannot be ordered.';
     this.menuItems = [...this.defaultItems];
     this.filterMenu();
   }
@@ -105,7 +109,7 @@ export class MenuComponent implements OnInit {
 
   filterMenu(): void {
     this.filteredItems = this.menuItems.filter(
-      item => item.category.toLowerCase() === this.selectedCategory.toLowerCase()
+      item => (item.category || '').toLowerCase() === this.selectedCategory.toLowerCase()
     );
   }
 
@@ -120,8 +124,10 @@ export class MenuComponent implements OnInit {
   }
 
   addToCart(item: FoodItem): void {
+    if (!item.id || !this.restaurantId) { this.loadError = 'This demo item cannot be ordered. Please try again when the live menu is available.'; return; }
     this.cartService.addToCart({
-      id: item.id || item.name,
+      restaurantId: this.restaurantId,
+      id: item.id,
       name: item.name,
       price: item.price,
       image: item.image

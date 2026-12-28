@@ -20,11 +20,11 @@ router.get('/:id/menu', getRestaurantMenu);
 
 // Protected routes (Admin / Restaurant Owner)
 router.post('/', protect, authorize('restaurant', 'admin', 'super-admin'), createRestaurant);
+router.put('/menu/:id', protect, authorize('restaurant', 'admin', 'super-admin'), updateMenuItem);
+router.delete('/menu/:id', protect, authorize('restaurant', 'admin', 'super-admin'), deleteMenuItem);
 router.put('/:id', protect, authorize('restaurant', 'admin', 'super-admin'), updateRestaurant);
 
 // Menu item management routes
 router.post('/:id/menu', protect, authorize('restaurant', 'admin', 'super-admin'), addMenuItem);
-router.put('/menu/:id', protect, authorize('restaurant', 'admin', 'super-admin'), updateMenuItem);
-router.delete('/menu/:id', protect, authorize('restaurant', 'admin', 'super-admin'), deleteMenuItem);
 
 module.exports = router;

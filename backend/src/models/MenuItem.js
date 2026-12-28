@@ -52,4 +52,5 @@ const MenuItemSchema = new mongoose.Schema({
   }
 });
 
+MenuItemSchema.index({restaurantId:1,isActive:1});
 module.exports = mongoose.model('MenuItem', MenuItemSchema);

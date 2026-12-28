@@ -14,7 +14,7 @@ RUN npm run build
 # --- Stage 2: Serve using Nginx ---
 FROM nginx:1.25-alpine
 
-COPY --from=builder /usr/src/app/dist/frontend-app /usr/share/nginx/html
+COPY --from=builder /usr/src/app/dist/frontend-app/browser /usr/share/nginx/html
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 

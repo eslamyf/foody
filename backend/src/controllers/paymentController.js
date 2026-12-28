@@ -13,7 +13,11 @@ const logger = require('../utils/logger');
  */
 exports.processPayment = async (req, res, next) => {
   try {
-    const { orderId, bookingId, amount, paymentMethod } = req.body;
+    const { orderId, bookingId, paymentMethod } = req.body;
+    // Amount is derived server-side from the owned order/booking — never trusted from client.
+    let amount;
+    if (orderId) { const o = await Order.findById(orderId); if (!o) throw new NotFoundError('Order not found'); if (String(o.customerId) !== String(req.user.id)) throw new ForbiddenError('Not your order'); amount = o.total; }
+    else if (bookingId) { const b = await Booking.findById(bookingId); if (!b) throw new NotFoundError('Booking not found'); if (String(b.customerId) !== String(req.user.id)) throw new ForbiddenError('Not your booking'); amount = b.totalAmount ?? b.amount ?? b.depositAmount; if (!amount) throw new BadRequestError('Booking has no payable amount'); }
 
     if (!orderId && !bookingId) {
       throw new BadRequestError('Please provide either orderId or bookingId');
@@ -211,8 +215,8 @@ exports.handleStripeWebhook = async (req, res, next) => {
     const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
     let event = req.body;
 
-    // Verify signature in production environments
-    if (endpointSecret && signature) {
+    if (!endpointSecret || !signature) return res.status(400).send('Webhook signature required');
+    {
       try {
         event = stripe.webhooks.constructEvent(req.rawBody || req.body, signature, endpointSecret);
       } catch (err) {
@@ -241,7 +245,7 @@ exports.handleStripeWebhook = async (req, res, next) => {
             
             // Broadcast live Socket.io updates
             if (req.io) {
-              req.io.emit(`orderUpdate:${order._id}`, { orderId: order._id, status: order.status, paymentStatus: order.paymentStatus });
+              req.io.to(order.customerId.toString()).emit(`orderUpdate:${order._id}`, { orderId: order._id, status: order.status, paymentStatus: order.paymentStatus });
               req.io.to(order.customerId.toString()).emit('orderStatusChanged', {
                 orderId: order._id,
                 orderNumber: order.orderNumber,
@@ -309,7 +313,7 @@ exports.handleWebhook = async (req, res, next) => {
 
     const requestHmac = req.query.hmac;
 
-    if (calculatedHmac !== requestHmac) {
+    const _a=Buffer.from(calculatedHmac),_b=Buffer.from(String(requestHmac||'')); if (_a.length!==_b.length || !crypto.timingSafeEqual(_a,_b)) {
       logger.warn('Security Warning: Paymob Webhook HMAC signature verification mismatch!');
       return res.status(401).json({ success: false, message: 'HMAC signature mismatch' });
     }
@@ -335,7 +339,7 @@ exports.handleWebhook = async (req, res, next) => {
         await order.save();
 
         if (req.io) {
-          req.io.emit(`orderUpdate:${order._id}`, { orderId: order._id, status: order.status, paymentStatus: order.paymentStatus });
+          req.io.to(order.customerId.toString()).emit(`orderUpdate:${order._id}`, { orderId: order._id, status: order.status, paymentStatus: order.paymentStatus });
           req.io.to(order.customerId.toString()).emit('orderStatusChanged', {
             orderId: order._id,
             orderNumber: order.orderNumber,
@@ -377,6 +381,8 @@ exports.processRefund = async (req, res, next) => {
     }
 
     const refundAmount = amount || payment.amount;
+    if (!Number.isFinite(refundAmount) || refundAmount <= 0 || refundAmount > payment.amount) throw new BadRequestError('Invalid refund amount');
+    if (payment.gateway !== 'stripe') throw new BadRequestError('Automatic refund is only available for Stripe payments; process this refund manually in the gateway dashboard');
 
     if (payment.gateway === 'stripe') {
       // Process Stripe refund

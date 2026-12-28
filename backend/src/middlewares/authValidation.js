@@ -28,7 +28,7 @@ const registerSchema = {
         'any.required': 'Phone number is required'
       }),
     role: Joi.string()
-      .valid('customer', 'restaurant', 'delivery', 'admin', 'super-admin')
+      .valid('customer', 'restaurant', 'delivery')
       .default('customer')
       .messages({
         'any.only': 'Invalid user role selected'

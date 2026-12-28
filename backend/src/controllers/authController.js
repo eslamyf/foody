@@ -35,7 +35,7 @@ exports.register = async (req, res, next) => {
     }
 
     // Generate 6-digit numeric OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = crypto.randomInt(100000, 1000000).toString();
     const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
     // Create user in verified state (auto-verify in development)
@@ -44,7 +44,7 @@ exports.register = async (req, res, next) => {
       email,
       password,
       phone,
-      role: role || 'customer',
+      role: ['customer','restaurant','delivery'].includes(role) ? role : 'customer',
       addresses: addresses || [],
       isVerified: true,
       verificationOTP: otp,
@@ -142,7 +142,7 @@ exports.resendOtp = async (req, res, next) => {
     }
 
     // Generate new OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = crypto.randomInt(100000, 1000000).toString();
     const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
     user.verificationOTP = otp;
@@ -441,7 +441,7 @@ exports.changePassword = async (req, res, next) => {
  */
 exports.getMe = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user.id);
+    const user = await User.findById(req.user.id).select('-refreshToken -verificationOTP -verificationOTPExpires -passwordResetToken -passwordResetExpires');
     res.status(200).json({
       success: true,
       user
@@ -466,7 +466,7 @@ exports.updateProfile = async (req, res, next) => {
     const user = await User.findByIdAndUpdate(req.user.id, fieldsToUpdate, {
       new: true,
       runValidators: true
-    });
+    }).select('-refreshToken -verificationOTP -verificationOTPExpires -passwordResetToken -passwordResetExpires');
 
     res.status(200).json({
       success: true,

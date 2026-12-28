@@ -54,6 +54,8 @@ const calculatePricing = async (restaurantId, items, couponCode = null, customer
       throw new NotFoundError(`Menu item not found: ${item.name || item.menuItemId}`);
     }
 
+    if (String(menuItem.restaurantId) !== String(restaurantId)) throw new BadRequestError('Menu item does not belong to this restaurant');
+    if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 50) throw new BadRequestError('Invalid item quantity');
     if (!menuItem.isActive || !menuItem.isAvailable) {
       throw new BadRequestError(`Menu item is currently unavailable: ${menuItem.name}`);
     }

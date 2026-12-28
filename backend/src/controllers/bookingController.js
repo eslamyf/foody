@@ -199,6 +199,10 @@ exports.updateBookingStatus = async (req, res, next) => {
       throw new NotFoundError('Booking not found');
     }
 
+    const _rest = await Restaurant.findById(booking.restaurantId);
+    if (!_rest || (String(_rest.ownerId) !== String(req.user.id) && !['admin','super-admin'].includes(req.user.role))) throw new ForbiddenError('Not authorized for this booking');
+    const _trans = { pending:['confirmed','cancelled'], confirmed:['completed','cancelled'], completed:[], cancelled:[] };
+    if (!(_trans[booking.status]||[]).includes(status)) throw new BadRequestError(`Invalid booking status transition ${booking.status} -> ${status}`);
     // Verify 2-hour cancellation window if customer is deactivating
     if (status === 'cancelled') {
       const bookingDateTime = new Date(`${booking.bookingDate.toISOString().split('T')[0]}T${booking.bookingTime}:00`);
@@ -215,7 +219,7 @@ exports.updateBookingStatus = async (req, res, next) => {
     logger.info(`Booking status updated: ID: ${booking._id} | Status: ${booking.status}`);
 
     if (req.io) {
-      req.io.emit(`bookingUpdate:${booking._id}`, { bookingId: booking._id, status: booking.status });
+      req.io.to(booking.customerId.toString()).emit(`bookingUpdate:${booking._id}`, { bookingId: booking._id, status: booking.status });
       req.io.to(booking.customerId.toString()).emit(`bookingStatusChanged`, { bookingId: booking._id, status: booking.status });
     }
 

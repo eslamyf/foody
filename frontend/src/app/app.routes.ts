@@ -20,6 +20,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/menu/menu.component').then(m => m.MenuComponent)
   },
   {
+    path: 'cart',
+    loadComponent: () => import('./features/cart/cart.component').then(m => m.CartComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'booking/:restaurantId',
     loadComponent: () => import('./features/booking/booking.component').then(m => m.BookingComponent),
     canActivate: [authGuard]

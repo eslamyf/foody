@@ -11,7 +11,7 @@ const errorHandler = (err, req, res, next) => {
       path: req.originalUrl,
       method: req.method,
       stack: err.stack,
-      body: req.body,
+      body: req.body ? Object.fromEntries(Object.entries(req.body).map(([k,v]) => [/pass|token|secret|otp/i.test(k) ? k : k, /pass|token|secret|otp/i.test(k) ? '[redacted]' : v])) : undefined,
       query: req.query,
       params: req.params
     }
@@ -37,7 +37,7 @@ const errorHandler = (err, req, res, next) => {
   }
 
   const statusCode = error.statusCode || err.statusCode || 500;
-  const responseMessage = error.message || 'Server Error';
+  const responseMessage = statusCode >= 500 && process.env.NODE_ENV === 'production' ? 'Server Error' : (error.message || 'Server Error');
 
   res.status(statusCode).json({
     success: false,

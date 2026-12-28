@@ -162,6 +162,7 @@ exports.updateRestaurant = async (req, res, next) => {
       };
     }
 
+    delete req.body.ownerId; delete req.body.rating; delete req.body.reviewsCount;
     restaurant = await Restaurant.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true
@@ -229,6 +230,7 @@ exports.updateMenuItem = async (req, res, next) => {
       throw new ForbiddenError('Not authorized to update this menu item');
     }
 
+    delete req.body.restaurantId;
     menuItem = await MenuItem.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true

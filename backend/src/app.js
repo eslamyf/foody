@@ -16,6 +16,8 @@ const { globalLimiter } = require('./middlewares/rateLimiter');
  */
 const createApp = (io) => {
   const app = express();
+  app.disable('x-powered-by');
+  if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 
   // 1. Request logging (Morgan) to standard logs directory
   const logsDir = path.join(__dirname, '../logs');
@@ -24,14 +26,15 @@ const createApp = (io) => {
   }
   const accessLogStream = fs.createWriteStream(path.join(logsDir, 'combined.log'), { flags: 'a' });
   app.use(morgan('combined', { stream: accessLogStream }));
-  app.use(morgan('dev'));
+  if (process.env.NODE_ENV !== 'production') app.use(morgan('dev'));
 
   // 2. Global Rate Limiter
   app.use(globalLimiter);
 
   // 3. Security Headers (Helmet)
   app.use(helmet({
-    contentSecurityPolicy: false // Kept simple for development local validation
+    contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], frameAncestors: ["'none'"] } },
+    crossOriginResourcePolicy: { policy: 'same-site' }
   }));
 
   const allowedOrigins = [
@@ -56,8 +59,8 @@ const createApp = (io) => {
   }));
 
   // 5. Body Parsers & Cookie Parser
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
+  app.use(express.json({ limit: '100kb', verify: (req,res,buf)=>{ req.rawBody = buf; } }));
+  app.use(express.urlencoded({ extended: true, limit: '100kb' }));
   app.use(cookieParser());
 
   // 6. Data Sanitization against NoSQL injection
@@ -83,7 +86,9 @@ const createApp = (io) => {
   app.use('/api/coupons', require('./routes/couponRoutes'));
   app.use('/api/drivers', require('./routes/driverRoutes'));
   app.use('/api/health', require('./routes/healthRoutes'));
+  app.use('/api/admin', require('./routes/adminRoutes'));
 
+  app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'API route not found' }));
   // Global Error Handler
   app.use(errorHandler);
 

@@ -45,4 +45,5 @@ const BookingSchema = new mongoose.Schema({
   }
 });
 
+BookingSchema.index({restaurantId:1,bookingDate:1});BookingSchema.index({customerId:1,createdAt:-1});
 module.exports = mongoose.model('Booking', BookingSchema);

@@ -151,3 +151,7 @@ crontab -e
 # Add line to backup daily at 2 AM
 0 2 * * * mongodump --db foody --out ~/db_backups/backup-$(date +%F)
 ```
+
+## Vercel (frontend) + persistent backend
+Vercel hosts the Angular frontend only. Deploy `backend/` to a persistent Node host (Render/Railway/VPS/Docker) with MongoDB Atlas, set env vars from `backend/.env.example` (long random `JWT_SECRET`, `CLIENT_ORIGIN` = Vercel domain), then replace `REPLACE-WITH-BACKEND-URL` in `frontend/vercel.json` with the backend URL and deploy `frontend/` on Vercel. Socket.io connects same-origin via the rewrite host; for websockets use the backend URL directly in `environment.prod.ts` `socketUrl` if your host requires it.
+Rotate any secret that was ever committed before going live.
